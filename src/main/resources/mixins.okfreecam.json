@@ -1,0 +1,19 @@
+{
+  "package": "com.openkfc.okfreecam.mixin",
+  "required": true,
+  "refmap": "mixins.okfreecam.refmap.json",
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [],
+  "server": [],
+  "client": [
+    "DebugRendererChunkBorderMixin",
+    "EntityMixin",
+    "EntityPlayerSPMixin",
+    "EntityRendererMixin",
+    "MinecraftMixin",
+    "RenderGlobalMixin",
+    "RenderPlayerMixin"
+  ]
+}
