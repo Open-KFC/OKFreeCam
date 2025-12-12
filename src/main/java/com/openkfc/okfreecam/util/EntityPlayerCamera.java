@@ -3,10 +3,10 @@ package com.openkfc.okfreecam.util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.network.NetHandlerPlayClient;
-import net.minecraft.client.settings.GameSettings;
 import net.minecraft.entity.MoverType;
 import net.minecraft.stats.RecipeBook;
 import net.minecraft.stats.StatisticsManager;
+import net.minecraft.util.MovementInput;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -47,33 +47,23 @@ public class EntityPlayerCamera extends EntityPlayerSP {
     public static void movementTick() {
         if (camera == null)
             return;
-        Minecraft mc = Minecraft.getMinecraft();
-        EntityPlayerSP player = mc.player;
         camera.updateLastTickPosition();
+        MovementInput input = Minecraft.getMinecraft().player.movementInput;
+        input.updatePlayerMoveState();
         float forward = 0, strafe = 0, vertical = 0;
-        GameSettings options = mc.gameSettings;
-        if (options.keyBindForward.isKeyDown()) forward += 1;
-        if (options.keyBindBack.isKeyDown()) forward -= 1;
-        if (options.keyBindLeft.isKeyDown()) strafe += 1;
-        if (options.keyBindRight.isKeyDown()) strafe -= 1;
-        if (options.keyBindJump.isKeyDown()) vertical += 1;
-        if (options.keyBindSneak.isKeyDown()) vertical -= 1;
+        if (input.forwardKeyDown) forward++;
+        if (input.backKeyDown) forward--;
+        if (input.leftKeyDown) strafe++;
+        if (input.rightKeyDown) strafe--;
+        if (input.jump) vertical++;
+        if (input.sneak) vertical--;
         float rampAmount = 0.15f;
         float speed = strafe * strafe + forward * forward;
         speed = forward != 0 && strafe != 0 ? (float) Math.sqrt(speed * 0.6f) : 1;
         forwardRamped = getRampedMotion(forwardRamped, forward, rampAmount) / speed;
         verticalRamped = getRampedMotion(verticalRamped, vertical, rampAmount);
         strafeRamped = getRampedMotion(strafeRamped, strafe, rampAmount) / speed;
-        camera.handleMotion(player.isSprinting() ? forwardRamped * 2 : forwardRamped, verticalRamped, strafeRamped);
-    }
-
-    public void setRotations(float yaw, float pitch) {
-        rotationYaw = yaw;
-        rotationPitch = pitch;
-        prevRotationYaw = rotationYaw;
-        prevRotationPitch = rotationPitch;
-        setRotationYawHead(rotationYaw);
-        setRenderYawOffset(rotationYaw);
+        camera.handleMotion(Minecraft.getMinecraft().gameSettings.keyBindSprint.isKeyDown() ? forwardRamped * 2 : forwardRamped, verticalRamped, strafeRamped);
     }
 
     private void updateLastTickPosition() {
@@ -108,5 +98,14 @@ public class EntityPlayerCamera extends EntityPlayerSP {
 
     private static double getMoveSpeed() {
         return 0.07 * 6;
+    }
+
+    private void setRotations(float yaw, float pitch) {
+        rotationYaw = yaw;
+        rotationPitch = pitch;
+        prevRotationYaw = rotationYaw;
+        prevRotationPitch = rotationPitch;
+        setRotationYawHead(rotationYaw);
+        setRenderYawOffset(rotationYaw);
     }
 }

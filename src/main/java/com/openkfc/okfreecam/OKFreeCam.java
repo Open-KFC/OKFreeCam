@@ -1,7 +1,10 @@
 package com.openkfc.okfreecam;
 
 import com.openkfc.okfreecam.util.EntityPlayerCamera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraftforge.client.event.InputUpdateEvent;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -57,13 +60,20 @@ public class OKFreeCam {
         }
     }
 
-    public static void onLoadWorldPre() {
-        setEnabled(false);
+    @SubscribeEvent
+    public static void onEntityJoinWorld(EntityJoinWorldEvent event) {
+        if (event.getEntity() == Minecraft.getMinecraft().player)
+            setEnabled(false);
     }
 
     @SubscribeEvent
     public static void onKeyboardInput(InputEvent.KeyInputEvent event) {
         if (toggleHotkey.isKeyDown())
             setEnabled(!isEnabled());
+    }
+
+    @SubscribeEvent
+    public static void onInputUpdate(InputUpdateEvent event) {
+        EntityPlayerCamera.movementTick();
     }
 }

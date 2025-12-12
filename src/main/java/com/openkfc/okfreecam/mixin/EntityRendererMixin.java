@@ -3,6 +3,7 @@ package com.openkfc.okfreecam.mixin;
 import com.openkfc.okfreecam.OKFreeCam;
 import com.openkfc.okfreecam.util.EntityPlayerCamera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Final;
@@ -11,6 +12,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -91,5 +93,21 @@ public class EntityRendererMixin {
     )
     private void postSetupTerrain(int pass, float partialTicks, long finishTimeNano, CallbackInfo ci) {
         OKFreeCam.setFreeCameraSpectator(false);
+    }
+
+    @Redirect(
+            method = "updateCameraAndRender",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/entity/EntityPlayerSP;turn(FF)V"
+            )
+    )
+    private void redirectTurnInput(EntityPlayerSP instance, float yaw, float pitch) {
+        if (OKFreeCam.isEnabled() && instance == Minecraft.getMinecraft().player) {
+            EntityPlayerCamera camera = EntityPlayerCamera.getCamera();
+            if (camera != null) camera.turn(yaw, pitch);
+        } else {
+            instance.turn(yaw, pitch);
+        }
     }
 }

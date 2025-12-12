@@ -9,10 +9,8 @@
   "server": [],
   "client": [
     "DebugRendererChunkBorderMixin",
-    "EntityMixin",
     "EntityPlayerSPMixin",
     "EntityRendererMixin",
-    "MinecraftMixin",
     "RenderGlobalMixin",
     "RenderPlayerMixin"
   ]
