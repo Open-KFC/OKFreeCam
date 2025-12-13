@@ -74,6 +74,6 @@ public class OKFreeCam {
 
     @SubscribeEvent
     public static void onInputUpdate(InputUpdateEvent event) {
-        EntityPlayerCamera.movementTick();
+        EntityPlayerCamera.onInputUpdate();
     }
 }

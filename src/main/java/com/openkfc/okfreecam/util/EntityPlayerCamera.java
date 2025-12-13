@@ -37,17 +37,19 @@ public class EntityPlayerCamera extends EntityPlayerSP {
         noClip = true;
         EntityPlayerSP player = mc.player;
         setLocationAndAngles(player.posX, player.posY, player.posZ, player.rotationYaw, player.rotationPitch);
-        setRotations(rotationYaw, rotationPitch);
     }
 
     @Override public boolean isSpectator() {
         return true;
     }
 
-    public static void movementTick() {
-        if (camera == null)
-            return;
-        camera.updateLastTickPosition();
+    public static void onInputUpdate() {
+        if (camera == null) return;
+        camera.movementTick();
+    }
+
+    public void movementTick() {
+        updatePrevious();
         MovementInput input = Minecraft.getMinecraft().player.movementInput;
         input.updatePlayerMoveState();
         float forward = 0, strafe = 0, vertical = 0;
@@ -63,13 +65,18 @@ public class EntityPlayerCamera extends EntityPlayerSP {
         forwardRamped = getRampedMotion(forwardRamped, forward, rampAmount) / speed;
         verticalRamped = getRampedMotion(verticalRamped, vertical, rampAmount);
         strafeRamped = getRampedMotion(strafeRamped, strafe, rampAmount) / speed;
-        camera.handleMotion(Minecraft.getMinecraft().gameSettings.keyBindSprint.isKeyDown() ? forwardRamped * 2 : forwardRamped, verticalRamped, strafeRamped);
+        handleMotion(Minecraft.getMinecraft().gameSettings.keyBindSprint.isKeyDown() ? forwardRamped * 2 : forwardRamped, verticalRamped, strafeRamped);
     }
 
-    private void updateLastTickPosition() {
+    private void updatePrevious() {
         lastTickPosX = posX;
         lastTickPosY = posY;
         lastTickPosZ = posZ;
+        prevPosX = posX;
+        prevPosY = posY;
+        prevPosZ = posZ;
+        prevRotationYaw = rotationYaw;
+        prevRotationPitch = rotationPitch;
     }
 
     private static float getRampedMotion(float current, float input, float rampAmount) {
@@ -98,14 +105,5 @@ public class EntityPlayerCamera extends EntityPlayerSP {
 
     private static double getMoveSpeed() {
         return 0.07 * 6;
-    }
-
-    private void setRotations(float yaw, float pitch) {
-        rotationYaw = yaw;
-        rotationPitch = pitch;
-        prevRotationYaw = rotationYaw;
-        prevRotationPitch = rotationPitch;
-        setRotationYawHead(rotationYaw);
-        setRenderYawOffset(rotationYaw);
     }
 }
