@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import javax.annotation.Nullable;
 
 @Mixin(EntityRenderer.class)
-public class EntityRendererMixin {
+public abstract class EntityRendererMixin {
     @Shadow @Final private Minecraft mc;
     @Nullable @Unique Entity OKFreeCam$renderViewEntityOriginal;
 

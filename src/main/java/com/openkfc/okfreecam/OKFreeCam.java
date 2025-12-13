@@ -10,8 +10,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Mod(
@@ -23,7 +21,6 @@ import org.lwjgl.input.Keyboard;
 )
 @Mod.EventBusSubscriber
 public class OKFreeCam {
-    public static final Logger LOGGER = LogManager.getLogger(Tags.MOD_NAME);
     private static boolean enabled = false;
     private static boolean freeCameraSpectator = false;
     public static KeyBinding toggleHotkey = new KeyBinding("Toggle free camera on/off", Keyboard.KEY_V, "key.categories.misc");
